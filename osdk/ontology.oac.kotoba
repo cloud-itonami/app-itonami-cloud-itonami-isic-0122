@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isic-0122
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.orchardoperationscoordination.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isic-0122")
+  (:iri-base "https://itonami.cloud/ns/orchard-operations-coordination#")
+
+  (class :orchard-operations-coordination/OrchardBlock
+    (:extends [:kotoba/Resource])
+    (:implements [:orchard-operations-coordination/DomainGovernedArtifact])
+    (:primary-key :orchard-operations-coordination/blockId)
+    (:required [:orchard-operations-coordination/blockId :orchard-operations-coordination/blockName :orchard-operations-coordination/cultivationArea :orchard-operations-coordination/primaryFruitType :orchard-operations-coordination/soilType :orchard-operations-coordination/lastInspectionDate :orchard-operations-coordination/assignmentId])
+    (:invariant "Every registered OrchardBlock must have a unique blockId and a valid primaryFruitType from the ISIC 0122 taxonomy.")
+    (:meaning "governor"))
+
+  (class :orchard-operations-coordination/FieldOperation
+    (:extends [:kotoba/Resource])
+    (:implements [:orchard-operations-coordination/DomainGovernedArtifact])
+    (:primary-key :orchard-operations-coordination/operationId)
+    (:required [:orchard-operations-coordination/operationId :orchard-operations-coordination/operationType :orchard-operations-coordination/scheduledDate :orchard-operations-coordination/completedDate :orchard-operations-coordination/costEstimate :orchard-operations-coordination/isApproved :orchard-operations-coordination/blockId])
+    (:invariant "No FieldOperation may proceed to execution without a corresponding GovernorDecision with outcome 'approve' or a pending 'hold' state.")
+    (:meaning "governor"))
+
+  (class :orchard-operations-coordination/SupplyProcurement
+    (:extends [:kotoba/Resource])
+    (:implements [:orchard-operations-coordination/DomainGovernedArtifact])
+    (:primary-key :orchard-operations-coordination/procurementId)
+    (:required [:orchard-operations-coordination/procurementId :orchard-operations-coordination/itemDescription :orchard-operations-coordination/quantity :orchard-operations-coordination/unitPrice :orchard-operations-coordination/supplierName :orchard-operations-coordination/orderDate :orchard-operations-coordination/operationId])
+    (:invariant "AuditLedgerEntry records are immutable once written; no update or deletion is permitted after creation.")
+    (:meaning "audit"))
+
+  (class :orchard-operations-coordination/GovernorDecision
+    (:extends [:kotoba/Resource])
+    (:implements [:orchard-operations-coordination/DomainGovernedArtifact])
+    (:primary-key :orchard-operations-coordination/decisionId)
+    (:required [:orchard-operations-coordination/decisionId :orchard-operations-coordination/decisionOutcome :orchard-operations-coordination/governorRationale :orchard-operations-coordination/decisionTimestamp :orchard-operations-coordination/requiresApproval :orchard-operations-coordination/escalationLevel :orchard-operations-coordination/operationId])
+    (:invariant "SupplyProcurement unitPrice multiplied by quantity must not exceed the cost threshold defined in the orchard registry before governor approv")
+    (:meaning "validator"))
+
+  (class :orchard-operations-coordination/AuditLedgerEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:orchard-operations-coordination/DomainGovernedArtifact])
+    (:primary-key :orchard-operations-coordination/ledgerEntryId)
+    (:required [:orchard-operations-coordination/ledgerEntryId :orchard-operations-coordination/eventType :orchard-operations-coordination/actorIdentity :orchard-operations-coordination/eventTimestamp :orchard-operations-coordination/payloadHash :orchard-operations-coordination/isImmutable :orchard-operations-coordination/decisionId])
+    (:invariant "At most one active RobotTaskAssignment per robot per block at any given time.")
+    (:meaning "coordinator"))
+
+  (class :orchard-operations-coordination/RobotTaskAssignment
+    (:extends [:kotoba/Resource])
+    (:implements [:orchard-operations-coordination/DomainGovernedArtifact])
+    (:primary-key :orchard-operations-coordination/assignmentId)
+    (:required [:orchard-operations-coordination/assignmentId :orchard-operations-coordination/robotId :orchard-operations-coordination/taskDescription :orchard-operations-coordination/priority :orchard-operations-coordination/assignedDate :orchard-operations-coordination/isActive])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "An assignment of a facility-management robot to a specific orchard task or monitoring duty."))
+
+  (relation :orchard-operations-coordination/blockContainsOperation
+    (:from :orchard-operations-coordination/OrchardBlock)
+    (:to :orchard-operations-coordination/FieldOperation)
+    (:foreign-key :orchard-operations-coordination/blockId))
+
+  (relation :orchard-operations-coordination/operationRequiresProcurement
+    (:from :orchard-operations-coordination/FieldOperation)
+    (:to :orchard-operations-coordination/SupplyProcurement)
+    (:foreign-key :orchard-operations-coordination/operationId))
+
+  (relation :orchard-operations-coordination/operationGovernedByDecision
+    (:from :orchard-operations-coordination/FieldOperation)
+    (:to :orchard-operations-coordination/GovernorDecision)
+    (:foreign-key :orchard-operations-coordination/operationId))
+
+  (relation :orchard-operations-coordination/decisionRecordedInLedger
+    (:from :orchard-operations-coordination/GovernorDecision)
+    (:to :orchard-operations-coordination/AuditLedgerEntry)
+    (:foreign-key :orchard-operations-coordination/decisionId))
+
+  (relation :orchard-operations-coordination/robotAssignedToBlock
+    (:from :orchard-operations-coordination/RobotTaskAssignment)
+    (:to :orchard-operations-coordination/OrchardBlock)
+    (:foreign-key :orchard-operations-coordination/assignmentId))
+
+  (action :orchard-operations-coordination/register-orchard-block
+    (:target :orchard-operations-coordination/OrchardBlock)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Register a new orchard block with cultivation area, fruit type, and soil classification."))
+
+  (action :orchard-operations-coordination/schedule-field-operation
+    (:target :orchard-operations-coordination/FieldOperation)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Schedule a new field operation (pruning, spraying, irrigation, or harvest) for a block."))
+
+  (action :orchard-operations-coordination/approve-governor-decision
+    (:target :orchard-operations-coordination/GovernorDecision)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Approve a governor decision that is pending human-in-the-loop escalation."))
+
+  (action :orchard-operations-coordination/record-supply-procurement
+    (:target :orchard-operations-coordination/SupplyProcurement)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Record a new supply procurement entry for orchard inputs."))
+
+  (action :orchard-operations-coordination/assign-robot-task
+    (:target :orchard-operations-coordination/RobotTaskAssignment)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Assign a facility-management robot to a specific orchard monitoring or maintenance task."))
+
+  (action :orchard-operations-coordination/append-audit-entry
+    (:target :orchard-operations-coordination/AuditLedgerEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Append a new immutable entry to the append-only audit ledger."))
+
+)
