@@ -1,8 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { FieldOperation } from './FieldOperation.js';
-import type { RobotTaskAssignment } from './RobotTaskAssignment.js';
+import type { Isic0122ConceptNode } from './Isic0122ConceptNode.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -16,46 +15,40 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace OrchardBlock {
+export namespace Isic0122CrosswalkEdge {
   export type PropertyKeys =
-    | 'assignmentId'
-    | 'blockId'
-    | 'blockName'
+    | 'canonicalTargetId'
+    | 'conceptNodeId'
     | 'createdAt'
-    | 'cultivationArea'
+    | 'crosswalkEdgeId'
     | 'egressPermitted'
     | 'executionMode'
     | 'governanceStatus'
-    | 'lastInspectionDate'
-    | 'primaryFruitType'
-    | 'soilType'
+    | 'mappingRelation'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'targetConceptCode'
+    | 'targetSchemeCode'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly operations: FieldOperation.ObjectSet;
-    readonly robotAssignments: $SingleLinkAccessor<RobotTaskAssignment>;
+    readonly sourceConcept: $SingleLinkAccessor<Isic0122ConceptNode>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AssignmentId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly assignmentId: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'BlockId'
+     *   display name: 'ConceptNodeId'
      */
-    readonly blockId: $PropType['string'];
-    /**
-     *   property status: active
-     *
-     *   display name: 'BlockName'
-     */
-    readonly blockName: $PropType['string'] | undefined;
+    readonly conceptNodeId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -65,9 +58,9 @@ export namespace OrchardBlock {
     /**
      *   property status: active
      *
-     *   display name: 'CultivationArea'
+     *   display name: 'CrosswalkEdgeId'
      */
-    readonly cultivationArea: $PropType['double'] | undefined;
+    readonly crosswalkEdgeId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -89,21 +82,33 @@ export namespace OrchardBlock {
     /**
      *   property status: active
      *
-     *   display name: 'LastInspectionDate'
+     *   display name: 'MappingRelation'
      */
-    readonly lastInspectionDate: $PropType['timestamp'] | undefined;
+    readonly mappingRelation: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PrimaryFruitType'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly primaryFruitType: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SoilType'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly soilType: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TargetConceptCode'
+     */
+    readonly targetConceptCode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TargetSchemeCode'
+     */
+    readonly targetSchemeCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -119,35 +124,35 @@ export namespace OrchardBlock {
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<OrchardBlock, OrchardBlock.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Isic0122CrosswalkEdge, Isic0122CrosswalkEdge.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof OrchardBlock.Props = keyof OrchardBlock.Props,
-  > = $Osdk.Instance<OrchardBlock, OPTIONS, K>;
+    K extends keyof Isic0122CrosswalkEdge.Props = keyof Isic0122CrosswalkEdge.Props,
+  > = $Osdk.Instance<Isic0122CrosswalkEdge, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof OrchardBlock.Props = keyof OrchardBlock.Props,
+    K extends keyof Isic0122CrosswalkEdge.Props = keyof Isic0122CrosswalkEdge.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface OrchardBlock extends $ObjectTypeDefinition {
+export interface Isic0122CrosswalkEdge extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'OrchardBlock';
-  primaryKeyApiName: 'blockId';
+  apiName: 'Isic0122CrosswalkEdge';
+  primaryKeyApiName: 'crosswalkEdgeId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: OrchardBlock.ObjectSet;
-    props: OrchardBlock.Props;
-    linksType: OrchardBlock.Links;
-    strictProps: OrchardBlock.StrictProps;
-    requiredProps: 'blockId';
-    apiName: 'OrchardBlock';
-    description: 'A physical orchard block or field section managed for tropical/subtropical fruit cultivation.';
-    displayName: 'Orchard Block';
+    objectSet: Isic0122CrosswalkEdge.ObjectSet;
+    props: Isic0122CrosswalkEdge.Props;
+    linksType: Isic0122CrosswalkEdge.Links;
+    strictProps: Isic0122CrosswalkEdge.StrictProps;
+    requiredProps: 'crosswalkEdgeId';
+    apiName: 'Isic0122CrosswalkEdge';
+    description: 'Deterministic typed crosswalk link connecting ISIC-0122 concepts to external registries.';
+    displayName: 'ISIC-0122 Crosswalk Edge';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -155,37 +160,30 @@ export interface OrchardBlock extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      operations: $ObjectMetadata.Link<FieldOperation, true>;
-      robotAssignments: $ObjectMetadata.Link<RobotTaskAssignment, false>;
+      sourceConcept: $ObjectMetadata.Link<Isic0122ConceptNode, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'blockId';
+    primaryKeyApiName: 'crosswalkEdgeId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'AssignmentId'
+       *   display name: 'CanonicalTargetId'
        */
-      assignmentId: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'BlockId'
+       *   display name: 'ConceptNodeId'
        */
-      blockId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'BlockName'
-       */
-      blockName: $PropertyDef<'string', 'nullable', 'single'>;
+      conceptNodeId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -195,9 +193,9 @@ export interface OrchardBlock extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CultivationArea'
+       *   display name: 'CrosswalkEdgeId'
        */
-      cultivationArea: $PropertyDef<'double', 'nullable', 'single'>;
+      crosswalkEdgeId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -219,21 +217,33 @@ export interface OrchardBlock extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LastInspectionDate'
+       *   display name: 'MappingRelation'
        */
-      lastInspectionDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      mappingRelation: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PrimaryFruitType'
+       *   display name: 'OntologyVerificationState'
        */
-      primaryFruitType: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SoilType'
+       *   display name: 'RepositoryAnchorId'
        */
-      soilType: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TargetConceptCode'
+       */
+      targetConceptCode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TargetSchemeCode'
+       */
+      targetSchemeCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -247,21 +257,21 @@ export interface OrchardBlock extends $ObjectTypeDefinition {
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
-    rid: 'ri.OrchardBlock';
+    rid: 'ri.Isic0122CrosswalkEdge';
     status: 'ACTIVE';
-    titleProperty: 'blockId';
+    titleProperty: 'crosswalkEdgeId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const OrchardBlock = {
+export const Isic0122CrosswalkEdge = {
   type: 'object',
-  apiName: 'OrchardBlock',
+  apiName: 'Isic0122CrosswalkEdge',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'blockId',
+  primaryKeyApiName: 'crosswalkEdgeId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.OrchardBlock',
+    rid: 'ri.Isic0122CrosswalkEdge',
   },
-} satisfies OrchardBlock & { internalDoNotUseMetadata: { rid: string } } as OrchardBlock;
+} satisfies Isic0122CrosswalkEdge & { internalDoNotUseMetadata: { rid: string } } as Isic0122CrosswalkEdge;
